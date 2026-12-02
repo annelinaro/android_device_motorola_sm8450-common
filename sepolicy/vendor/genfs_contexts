@@ -1,4 +1,0 @@
-# Wakeup sources not covered by the platform genfs labels (system_suspend reads their names)
-genfscon sysfs /devices/platform/soc/998000.spi/spi_master/spi0/spi0.0/wakeup    u:object_r:sysfs_wakeup:s0
-genfscon sysfs /devices/platform/soc/ae90000.qcom,dp_display/wakeup             u:object_r:sysfs_wakeup:s0
-genfscon sysfs /module/qpnp_adaptive_charge                                     u:object_r:vendor_sysfs_adaptive_charge:s0

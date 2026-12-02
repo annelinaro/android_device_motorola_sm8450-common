@@ -1,13 +1,11 @@
+# Charger
+/data/vendor/chargeonly(/.*)?                           u:object_r:chargeonly_data_file:s0
+/(mnt/vendor/persist|persist)/chargeonly(/.*)?          u:object_r:persist_chargeonly_file:s0
+/(vendor|system/vendor)/bin/charge_only_mode            u:object_r:charge_only_exec:s0
+
 # Fingerprint
-/(vendor|system/vendor)/bin/hw/android\.hardware\.biometrics\.fingerprint@2\.1-service\.(berlin|berlna|xpeng)         u:object_r:hal_fingerprint_default_exec:s0
-/(vendor|system/vendor)/bin/hw/android\.hardware\.biometrics\.fingerprint@2\.3-service\.(dubai|tundra)                u:object_r:hal_fingerprint_default_exec:s0
+/vendor/bin/hw/android\.hardware\.biometrics\.fingerprint@2\.1-service\.hiphi                           u:object_r:hal_fingerprint_default_exec:s0
+/(vendor|system/vendor)/bin/hw/android\.hardware\.biometrics\.fingerprint@2\.3-service\.moto_sm8475_fod u:object_r:hal_fingerprint_default_exec:s0
 
-# Lights
-/(vendor|system/vendor)/bin/hw/android\.hardware\.lights-service\.(berlna|xpeng)    u:object_r:hal_light_default_exec:s0
-
-# ION (kernel 5.4 has no dma-buf heaps here). Android 17 platform policy keeps the ion_device type
-# but no longer labels /dev/ion, so it ends up as "device" and every ION user is denied.
-/dev/ion                                                u:object_r:ion_device:s0
-
-# QTI trusted UI comm HAL
-/(vendor|system/vendor)/bin/hw/vendor\.qti\.hardware\.tui_comm@1\.0-service-qti u:object_r:vendor_hal_tui_comm_qti_exec:s0
+# Touch
+/vendor/bin/hw/vendor\.lineage\.touch-service\.moto_sm8475 u:object_r:hal_lineage_touch_default_exec:s0
