@@ -1,4 +1,4 @@
-/* Copyright (c) 2020, The Linux Foundation. All rights reserved.
+/* Copyright (c) 2020-2021, The Linux Foundation. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -55,6 +55,7 @@ SPDX-License-Identifier: BSD-3-Clause-Clear
 #define TIMEZONE_DEFAULT_DSTOFFSET 0
 
 #define NETWORKINFO_DEFAULT_TYPE 300
+#define NETWORKINFO_DEFAULT_APN_NAME ""
 #define SERVICESTATUS_DEFAULT_STATE 3 /// OOO
 
 #define BATTERY_PCT_DEFAULT 50
@@ -310,12 +311,13 @@ public:
             bool available = false,
             bool connected = false,
             bool roaming = false,
-            uint64_t networkHandle = NETWORK_HANDLE_UNKNOWN, string apn __unused = ""):
+            uint64_t networkHandle = NETWORK_HANDLE_UNKNOWN,
+            std::string apn = NETWORKINFO_DEFAULT_APN_NAME):
         NetworkInfoDataItem(getNormalizedType(type), type, typeName, subTypeName, available,
-        connected, roaming, networkHandle, "") {}
+                            connected, roaming, networkHandle, apn) {}
     NetworkInfoDataItem(NetworkType initialType, int32_t type, string typeName,
-            string subTypeName, bool available, bool connected, bool roaming,
-            uint64_t networkHandle, string apn):
+                        string subTypeName, bool available, bool connected, bool roaming,
+                        uint64_t networkHandle, std::string apn):
             mAllTypes(typeToAllTypes(initialType)),
             mType(type),
             mTypeName(typeName),
@@ -323,7 +325,8 @@ public:
             mAvailable(available),
             mConnected(connected),
             mRoaming(roaming),
-            mNetworkHandle(networkHandle), mApn(apn) {
+            mNetworkHandle(networkHandle),
+            mApn(apn) {
                 mId = NETWORKINFO_DATA_ITEM_ID;
                 mAllNetworkHandles[0].networkHandle = networkHandle;
                 mAllNetworkHandles[0].networkType = initialType;
@@ -385,7 +388,7 @@ public:
     bool mRoaming;
     NetworkInfoType mAllNetworkHandles[MAX_NETWORK_HANDLES];
     uint64_t mNetworkHandle;
-    string mApn;
+    std::string mApn;
 protected:
     inline uint64_t typeToAllTypes(NetworkType type) {
         return (type >= TYPE_UNKNOWN || type < TYPE_MOBILE) ?  0 : (1<<type);
@@ -467,14 +470,18 @@ public:
     inline virtual ~RilServiceInfoDataItem() { if (nullptr != mData) free(mData); }
     virtual void stringify(string& /*valueStr*/) {}
     virtual int32_t copyFrom(IDataItemCore* src) {
-        memcpy(mData,  ((RilServiceInfoDataItem*)src)->mData, mLength);
+        if (nullptr != mData && nullptr != src) {
+            memcpy(mData,  ((RilServiceInfoDataItem*)src)->mData, mLength);
+        }
         return 0;
     }
     inline RilServiceInfoDataItem(const RilServiceInfoDataItem& peer) :
             RilServiceInfoDataItem() {
         mLength = peer.mLength;
         mData = malloc(mLength);
-        memcpy(mData,  peer.mData, mLength);
+        if (nullptr != mData) {
+            memcpy(mData,  peer.mData, mLength);
+        }
         peer.setPeerData(*this);
     }
     inline virtual bool operator==(const RilServiceInfoDataItem& other) const {
@@ -492,14 +499,18 @@ public:
     inline virtual ~RilCellInfoDataItem() { if (nullptr != mData) free(mData); }
     virtual void stringify(string& /*valueStr*/) {}
     virtual int32_t copyFrom(IDataItemCore* src) {
-        memcpy(mData,  ((RilCellInfoDataItem*)src)->mData, mLength);
+        if (nullptr != mData && nullptr != src) {
+            memcpy(mData,  ((RilCellInfoDataItem*)src)->mData, mLength);
+        }
         return 0;
     }
     inline RilCellInfoDataItem(const RilCellInfoDataItem& peer) :
             RilCellInfoDataItem() {
         mLength = peer.mLength;
         mData = malloc(mLength);
-        memcpy(mData,  peer.mData, mLength);
+        if (nullptr != mData) {
+            memcpy(mData,  peer.mData, mLength);
+        }
         peer.setPeerData(*this);
     }
     inline virtual bool operator==(const RilCellInfoDataItem& other) const {
@@ -629,6 +640,17 @@ public:
     uint8_t mBatteryPct;
 };
 
+class InEmergencyCallDataItem: public IDataItemCore {
+public:
+    InEmergencyCallDataItem(bool isEmergency = false) :
+            mIsEmergency(isEmergency) {mId = IN_EMERGENCY_CALL_DATA_ITEM_ID;}
+    virtual ~InEmergencyCallDataItem() {}
+    virtual void stringify(string& /*valueStr*/) override;
+    virtual int32_t copyFrom(IDataItemCore* /*src*/) override;
+    // Data members
+    bool mIsEmergency;
+};
+
 class LocFeatureStatusDataItem: public IDataItemCore {
     public:
         LocFeatureStatusDataItem(std::unordered_set<int> fids) :
@@ -640,15 +662,15 @@ class LocFeatureStatusDataItem: public IDataItemCore {
         std::unordered_set<int> mFids;
 };
 
-class InEmergencyCallDataItem: public IDataItemCore {
-public:
-    InEmergencyCallDataItem(bool isEmergency = false) :
-            mIsEmergency(isEmergency) {mId = IN_EMERGENCY_CALL_DATA_ITEM_ID;}
-    virtual ~InEmergencyCallDataItem() {}
-    virtual void stringify(string& /*valueStr*/) override;
-    virtual int32_t copyFrom(IDataItemCore* /*src*/) override;
-    // Data members
-    bool mIsEmergency;
+class NlpSessionStartedDataItem: public IDataItemCore {
+    public:
+        NlpSessionStartedDataItem(bool nlpStarted = false) :
+            mNlpStarted(nlpStarted) {mId = NETWORK_POSITIONING_STARTED_DATA_ITEM_ID;}
+        virtual ~NlpSessionStartedDataItem() {}
+        virtual void stringify(string& /*valueStr*/) override;
+        virtual int32_t copyFrom(IDataItemCore* /*src*/) override;
+        // Data members
+        bool mNlpStarted;
 };
 
 } // namespace loc_core

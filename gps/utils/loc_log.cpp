@@ -1,4 +1,4 @@
-/* Copyright (c) 2011-2012, 2015, 2020, The Linux Foundation. All rights reserved.
+/* Copyright (c) 2011-2012, 2015, 2020-2021 The Linux Foundation. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -141,7 +141,6 @@ RETURN VALUE
 ===========================================================================*/
 const char *loc_get_target_name(unsigned int target)
 {
-    int64_t index = 0;
     static char ret[BUFFER_SIZE];
 
     snprintf(ret, sizeof(ret), " %s with%s SSC",
@@ -222,7 +221,7 @@ RETURN VALUE
 ===========================================================================*/
 void log_buffer_insert(char *str, unsigned long buf_size __unused, int level)
 {
-    timespec tv;
+    timespec tv = {};
     clock_gettime(CLOCK_BOOTTIME, &tv);
     uint64_t elapsedTime = (uint64_t)tv.tv_sec + (uint64_t)tv.tv_nsec/1000000000;
     string ss = str;

@@ -1,4 +1,4 @@
-/* Copyright (c) 2015-2020, The Linux Foundation. All rights reserved.
+/* Copyright (c) 2015-2021, The Linux Foundation. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -68,9 +68,7 @@ void SystemStatusOsObserver::setSubscriptionObj(IDataItemSubscription* subscript
             mContext.mSubscriptionObj = mSubsObj;
 
             if (!mContext.mSSObserver->mDataItemToClients.empty()) {
-                list<DataItemId> dis(
-                        containerTransfer<unordered_set<DataItemId>, list<DataItemId>>(
-                                mContext.mSSObserver->mDataItemToClients.getKeys()));
+                unordered_set<DataItemId> dis(mContext.mSSObserver->mDataItemToClients.getKeys());
                 mContext.mSubscriptionObj->subscribe(dis, mContext.mSSObserver);
                 mContext.mSubscriptionObj->requestData(dis, mContext.mSSObserver);
             }
@@ -88,15 +86,15 @@ void SystemStatusOsObserver::setSubscriptionObj(IDataItemSubscription* subscript
 /******************************************************************************
  IDataItemSubscription Overrides
 ******************************************************************************/
-void SystemStatusOsObserver::subscribe(const list<DataItemId>& l, IDataItemObserver* client,
+void SystemStatusOsObserver::subscribe(const unordered_set<DataItemId>& l, IDataItemObserver* client,
                                        bool toRequestData)
 {
     struct HandleSubscribeReq : public LocMsg {
         inline HandleSubscribeReq(SystemStatusOsObserver* parent,
-                list<DataItemId>& l, IDataItemObserver* client, bool requestData) :
+                const unordered_set<DataItemId>& l, IDataItemObserver* client, bool requestData) :
                 mParent(parent), mClient(client),
-                mDataItemSet(containerTransfer<list<DataItemId>, unordered_set<DataItemId>>(l)),
-                diItemlist(l),
+                mDataItemSet(std::move(l)),
+                diItemlist(containerTransfer<const unordered_set<DataItemId>, list<DataItemId>>(l)),
                 mToRequestData(requestData) {}
 
         void proc() const {
@@ -110,14 +108,11 @@ void SystemStatusOsObserver::subscribe(const list<DataItemId>& l, IDataItemObser
             if (nullptr != mParent->mContext.mSubscriptionObj) {
                 if (mToRequestData) {
                     LOC_LOGd("Request Data sent to framework for the following");
-                    mParent->mContext.mSubscriptionObj->requestData(diItemlist, mParent);
+                    mParent->mContext.mSubscriptionObj->requestData(dataItemsToSubscribe, mParent);
                 } else if (!dataItemsToSubscribe.empty()) {
                     LOC_LOGd("Subscribe Request sent to framework for the following");
                     mParent->logMe(dataItemsToSubscribe);
-                    mParent->mContext.mSubscriptionObj->subscribe(
-                            containerTransfer<unordered_set<DataItemId>, list<DataItemId>>(
-                                    std::move(dataItemsToSubscribe)),
-                            mParent);
+                    mParent->mContext.mSubscriptionObj->subscribe(dataItemsToSubscribe, mParent);
                 }
             }
         }
@@ -132,18 +127,17 @@ void SystemStatusOsObserver::subscribe(const list<DataItemId>& l, IDataItemObser
         LOC_LOGw("Data item set is empty or client is nullptr");
     } else {
         mContext.mMsgTask->sendMsg(
-                new HandleSubscribeReq(this, (list<DataItemId>&)l, client, toRequestData));
+                new HandleSubscribeReq(this, l, client, toRequestData));
     }
 }
 
 void SystemStatusOsObserver::updateSubscription(
-        const list<DataItemId>& l, IDataItemObserver* client)
+        const unordered_set<DataItemId>& l, IDataItemObserver* client)
 {
     struct HandleUpdateSubscriptionReq : public LocMsg {
         HandleUpdateSubscriptionReq(SystemStatusOsObserver* parent,
-                                    list<DataItemId>& l, IDataItemObserver* client) :
-                mParent(parent), mClient(client),
-                mDataItemSet(containerTransfer<list<DataItemId>, unordered_set<DataItemId>>(l)) {}
+                                    const unordered_set<DataItemId>& l, IDataItemObserver* client) :
+                mParent(parent), mClient(client), mDataItemSet(l) {}
 
         void proc() const {
             unordered_set<DataItemId> dataItemsToSubscribe = {};
@@ -177,10 +171,7 @@ void SystemStatusOsObserver::updateSubscription(
                     LOC_LOGd("Subscribe Request sent to framework for the following");
                     mParent->logMe(dataItemsToSubscribe);
 
-                    mParent->mContext.mSubscriptionObj->subscribe(
-                            containerTransfer<unordered_set<DataItemId>, list<DataItemId>>(
-                                    std::move(dataItemsToSubscribe)),
-                            mParent);
+                    mParent->mContext.mSubscriptionObj->subscribe(dataItemsToSubscribe, mParent);
                 }
 
                 // Send unsubscribe to framework
@@ -188,9 +179,7 @@ void SystemStatusOsObserver::updateSubscription(
                     LOC_LOGd("Unsubscribe Request sent to framework for the following");
                     mParent->logMe(dataItemsToUnsubscribe);
 
-                    mParent->mContext.mSubscriptionObj->unsubscribe(
-                            containerTransfer<unordered_set<DataItemId>, list<DataItemId>>(
-                                    std::move(dataItemsToUnsubscribe)),
+                    mParent->mContext.mSubscriptionObj->unsubscribe(dataItemsToUnsubscribe,
                             mParent);
                 }
             }
@@ -204,18 +193,18 @@ void SystemStatusOsObserver::updateSubscription(
         LOC_LOGw("Data item set is empty or client is nullptr");
     } else {
         mContext.mMsgTask->sendMsg(
-                new HandleUpdateSubscriptionReq(this, (list<DataItemId>&)l, client));
+                new HandleUpdateSubscriptionReq(this, l, client));
     }
 }
 
 void SystemStatusOsObserver::unsubscribe(
-        const list<DataItemId>& l, IDataItemObserver* client)
+        const unordered_set<DataItemId>& l, IDataItemObserver* client)
 {
     struct HandleUnsubscribeReq : public LocMsg {
         HandleUnsubscribeReq(SystemStatusOsObserver* parent,
-                list<DataItemId>& l, IDataItemObserver* client) :
+                const unordered_set<DataItemId>& l, IDataItemObserver* client) :
                 mParent(parent), mClient(client),
-                mDataItemSet(containerTransfer<list<DataItemId>, unordered_set<DataItemId>>(l)) {}
+                mDataItemSet(std::move(l)) {}
 
         void proc() const {
             unordered_set<DataItemId> dataItemsUnusedByClient = {};
@@ -231,10 +220,7 @@ void SystemStatusOsObserver::unsubscribe(
                 mParent->logMe(dataItemsToUnsubscribe);
 
                 // Send unsubscribe to framework
-                mParent->mContext.mSubscriptionObj->unsubscribe(
-                        containerTransfer<unordered_set<DataItemId>, list<DataItemId>>(
-                                  std::move(dataItemsToUnsubscribe)),
-                        mParent);
+                mParent->mContext.mSubscriptionObj->unsubscribe(dataItemsToUnsubscribe, mParent);
             }
         }
         SystemStatusOsObserver* mParent;
@@ -245,7 +231,7 @@ void SystemStatusOsObserver::unsubscribe(
     if (l.empty() || nullptr == client) {
         LOC_LOGw("Data item set is empty or client is nullptr");
     } else {
-        mContext.mMsgTask->sendMsg(new HandleUnsubscribeReq(this, (list<DataItemId>&)l, client));
+        mContext.mMsgTask->sendMsg(new HandleUnsubscribeReq(this, l, client));
     }
 }
 
@@ -272,9 +258,7 @@ void SystemStatusOsObserver::unsubscribeAll(IDataItemObserver* client)
                     mParent->logMe(dataItemsToUnsubscribe);
 
                     // Send unsubscribe to framework
-                    mParent->mContext.mSubscriptionObj->unsubscribe(
-                            containerTransfer<unordered_set<DataItemId>, list<DataItemId>>(
-                                    std::move(dataItemsToUnsubscribe)),
+                    mParent->mContext.mSubscriptionObj->unsubscribe(dataItemsToUnsubscribe,
                             mParent);
                 }
             }
@@ -293,7 +277,7 @@ void SystemStatusOsObserver::unsubscribeAll(IDataItemObserver* client)
 /******************************************************************************
  IDataItemObserver Overrides
 ******************************************************************************/
-void SystemStatusOsObserver::notify(const list<IDataItemCore*>& dlist)
+void SystemStatusOsObserver::notify(const unordered_set<IDataItemCore*>& dlist)
 {
     struct HandleNotify : public LocMsg {
         HandleNotify(SystemStatusOsObserver* parent, vector<IDataItemCore*>& v) :
@@ -446,73 +430,62 @@ void SystemStatusOsObserver::turnOff(DataItemId dit)
 }
 
 #ifdef USE_GLIB
-bool SystemStatusOsObserver::connectBackhaul(const string& clientName)
+bool SystemStatusOsObserver::connectBackhaul(const BackhaulContext& ctx)
 {
     bool result = false;
 
     if (mContext.mFrameworkActionReqObj != NULL) {
         struct HandleConnectBackhaul : public LocMsg {
-            HandleConnectBackhaul(IFrameworkActionReq* fwkActReq, const string& clientName) :
-                    mClientName(clientName), mFwkActionReqObj(fwkActReq) {}
+            HandleConnectBackhaul(IFrameworkActionReq* fwkActReq, const BackhaulContext& ctx) :
+                    mFwkActionReqObj(fwkActReq), mCtx(ctx) {}
             virtual ~HandleConnectBackhaul() {}
             void proc() const {
                 LOC_LOGi("HandleConnectBackhaul::enter");
-                mFwkActionReqObj->connectBackhaul(mClientName);
+                mFwkActionReqObj->connectBackhaul(mCtx);
                 LOC_LOGi("HandleConnectBackhaul::exit");
             }
             IFrameworkActionReq* mFwkActionReqObj;
-            string mClientName;
+            BackhaulContext mCtx;
         };
         mContext.mMsgTask->sendMsg(
-                new (nothrow) HandleConnectBackhaul(mContext.mFrameworkActionReqObj, clientName));
+                new (nothrow) HandleConnectBackhaul(mContext.mFrameworkActionReqObj, ctx));
         result = true;
-    }
-    else {
+    } else {
         LOC_LOGe("Framework action request object is NULL.Caching connect request: %s",
-                clientName.c_str());
-        ClientBackhaulReqCache::const_iterator iter = mBackHaulConnReqCache.find(clientName);
-        if (iter == mBackHaulConnReqCache.end()) {
-            // not found in set. first time receiving from request from client
-            LOC_LOGe("Adding client to BackHaulConnReqCache list");
-            mBackHaulConnReqCache.insert(clientName);
-        }
+                 ctx.clientName.c_str());
+        LOC_LOGd("Adding client context to BackHaulConnReqCache list");
+        mBackHaulConnReqCache[ctx.clientName] = ctx;
         result = false;
     }
     return result;
-
 }
 
-bool SystemStatusOsObserver::disconnectBackhaul(const string& clientName)
+bool SystemStatusOsObserver::disconnectBackhaul(const BackhaulContext& ctx)
 {
     bool result = false;
 
     if (mContext.mFrameworkActionReqObj != NULL) {
         struct HandleDisconnectBackhaul : public LocMsg {
-            HandleDisconnectBackhaul(IFrameworkActionReq* fwkActReq, const string& clientName) :
-                    mClientName(clientName), mFwkActionReqObj(fwkActReq) {}
+            HandleDisconnectBackhaul(IFrameworkActionReq* fwkActReq, const BackhaulContext& ctx) :
+                    mFwkActionReqObj(fwkActReq), mCtx(ctx) {}
             virtual ~HandleDisconnectBackhaul() {}
             void proc() const {
                 LOC_LOGi("HandleDisconnectBackhaul::enter");
-                mFwkActionReqObj->disconnectBackhaul(mClientName);
+                mFwkActionReqObj->disconnectBackhaul(mCtx);
                 LOC_LOGi("HandleDisconnectBackhaul::exit");
             }
             IFrameworkActionReq* mFwkActionReqObj;
-            string mClientName;
+            BackhaulContext mCtx;
         };
         mContext.mMsgTask->sendMsg(
-                new (nothrow) HandleDisconnectBackhaul(mContext.mFrameworkActionReqObj,
-                        clientName));
+                new (nothrow) HandleDisconnectBackhaul(mContext.mFrameworkActionReqObj, ctx));
     }
     else {
         LOC_LOGe("Framework action request object is NULL.Caching disconnect request: %s",
-                clientName.c_str());
+                 ctx.clientName.c_str());
         // Check if client has requested for backhaul connection.
-        ClientBackhaulReqCache::const_iterator iter = mBackHaulConnReqCache.find(clientName);
-        if (iter != mBackHaulConnReqCache.end()) {
-            // client found, remove from set.
-            LOC_LOGd("Removing client from BackHaulConnReqCache list");
-            mBackHaulConnReqCache.erase(iter);
-        }
+        LOC_LOGd("Removing client from BackHaulConnReqCache list");
+        mBackHaulConnReqCache.erase(ctx.clientName);
         result = false;
     }
     return result;
@@ -529,7 +502,7 @@ void SystemStatusOsObserver::sendCachedDataItems(
     } else {
         string clientName;
         to->getName(clientName);
-        list<IDataItemCore*> dataItems = {};
+        unordered_set<IDataItemCore*> dataItems = {};
 
         for (auto each : s) {
             auto citer = mDataItemCache.find(each);
@@ -537,7 +510,7 @@ void SystemStatusOsObserver::sendCachedDataItems(
                 string dv;
                 citer->second->stringify(dv);
                 LOC_LOGi("DataItem: %s >> %s", dv.c_str(), clientName.c_str());
-                dataItems.push_front(citer->second);
+                dataItems.insert(citer->second);
             }
         }
 
@@ -573,7 +546,9 @@ bool SystemStatusOsObserver::updateCache(IDataItemCore* d)
         }
     }
 
-    LOC_LOGd("DataItem:%d updated:%d", d->getId(), dataItemUpdated);
+    if (nullptr != d) {
+        LOC_LOGd("DataItem:%d updated:%d", d->getId(), dataItemUpdated);
+    }
     return dataItemUpdated;
 }
 

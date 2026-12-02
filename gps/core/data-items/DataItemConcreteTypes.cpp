@@ -1,4 +1,4 @@
-/* Copyright (c) 2020, The Linux Foundation. All rights reserved.
+/* Copyright (c) 2020-2021, The Linux Foundation. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -71,6 +71,7 @@ SPDX-License-Identifier: BSD-3-Clause-Clear
 #define NETWORKINFO_FIELD_NETWORKHANDLE_7 "NETWORK_HANDLE_7"
 #define NETWORKINFO_FIELD_NETWORKHANDLE_8 "NETWORK_HANDLE_8"
 #define NETWORKINFO_FIELD_NETWORKHANDLE_9 "NETWORK_HANDLE_9"
+#define NETWORKINFO_FIELD_APN_NAME "APN_NAME"
 
 #define SERVICESTATUS_FIELD_STATE "CELL_NETWORK_STATUS"
 #define MODEL_FIELD_NAME "MODEL"
@@ -127,6 +128,7 @@ SPDX-License-Identifier: BSD-3-Clause-Clear
 #define BATTERYLEVEL_FIELD_BATTERY_PCT "BATTERY_PCT"
 
 #define IN_EMERGENCY_CALL_FIELD_NAME "IS_EMERGENCY"
+#define NLP_STARTED_FIELD_NAME "NLP_SESSION_STARTED"
 #define LOC_FEATURE_STATUS_FIELD_NAME "LOC_FEATURE_STATUS"
 
 namespace loc_core
@@ -261,7 +263,9 @@ void TimeZoneChangeDataItem::stringify(string& valueStr) {
         valueStr.clear ();
         valueStr = TIMEZONECHANGE_FIELD_ENABLED;
         valueStr += ": ";
-        valueStr += "true";
+        char time [30];
+        snprintf (time, 30, "%" PRIi64, d->mCurrTimeMillis);
+        valueStr += string (time);
     } while (0);
     EXIT_LOG_WITH_ERROR("%d", result);
 }
@@ -273,7 +277,9 @@ void TimeChangeDataItem::stringify(string& valueStr) {
         valueStr.clear ();
         valueStr = TIMECHANGE_FIELD_ENABLED;
         valueStr += ": ";
-        valueStr += "true";
+        char time [30];
+        snprintf (time, 30, "%" PRIi64, d->mCurrTimeMillis);
+        valueStr += string (time);
     } while (0);
     EXIT_LOG_WITH_ERROR("%d", result);
 }
@@ -374,6 +380,10 @@ void NetworkInfoDataItem::stringify(string& valueStr) {
         valueStr += NETWORKINFO_FIELD_NETWORKHANDLE_9;
         valueStr += ": ";
         valueStr += d->mAllNetworkHandles[9].toString();
+        valueStr += ", ";
+        valueStr += NETWORKINFO_FIELD_APN_NAME;
+        valueStr += ": ";
+        valueStr += d->mApn;
     } while (0);
     EXIT_LOG_WITH_ERROR("%d", result);
 }
@@ -755,7 +765,7 @@ int32_t NetworkInfoDataItem::copyFrom(IDataItemCore* src) {
     do {
         COPIER_ERROR_CHECK_AND_DOWN_CAST(NetworkInfoDataItem, NETWORKINFO_DATA_ITEM_ID);
         NetworkType type = ((NetworkInfoDataItem*)d)->getType();
-        if ( (s->mAllTypes == d->mAllTypes) &&
+        if ((s->mAllTypes == d->mAllTypes) &&
             (s->getType() == type) && (0 == s->mTypeName.compare(d->mTypeName)) &&
             (0 == s->mSubTypeName.compare(d->mSubTypeName)) &&
             (s->mAvailable == d->mAvailable) &&
@@ -763,7 +773,8 @@ int32_t NetworkInfoDataItem::copyFrom(IDataItemCore* src) {
             (s->mRoaming == d->mRoaming) &&
             (memcmp(s->mAllNetworkHandles, d->mAllNetworkHandles,
                     sizeof(s->mAllNetworkHandles)) == 0) &&
-            (s->mNetworkHandle == d->mNetworkHandle) ) {
+            (s->mNetworkHandle == d->mNetworkHandle) &&
+            (s->mApn.compare(d->mApn))) {
             result = 0;
             break;
         }
@@ -772,6 +783,7 @@ int32_t NetworkInfoDataItem::copyFrom(IDataItemCore* src) {
         if (s->getType() != type) { s->setType(type);}
         if (0 != s->mTypeName.compare(d->mTypeName)) { s->mTypeName = d->mTypeName;}
         if (0 != s->mSubTypeName.compare(d->mSubTypeName)) {s->mSubTypeName = d->mSubTypeName;}
+        if (0 != s->mApn.compare(d->mApn)) {s->mApn = d->mApn;}
         if (s->mAvailable != d->mAvailable) {s->mAvailable = d->mAvailable;}
         if (s->mConnected != d->mConnected) {s->mConnected = d->mConnected;}
         if (s->mRoaming != d->mRoaming) {s->mRoaming = d->mRoaming;}
@@ -937,6 +949,18 @@ int32_t BtDeviceScanDetailsDataItem::copyFrom(IDataItemCore* src) {
     EXIT_LOG("%d", result);
     return result;
 }
+int32_t InEmergencyCallDataItem::copyFrom(IDataItemCore* src) {
+    int32_t result = -1;
+    ENTRY_LOG();
+    do {
+        COPIER_ERROR_CHECK_AND_DOWN_CAST(
+                InEmergencyCallDataItem, IN_EMERGENCY_CALL_DATA_ITEM_ID);
+        s->mIsEmergency = d->mIsEmergency;
+        result = 0;
+    } while (0);
+    EXIT_LOG("%d", result);
+    return result;
+}
 
 void LocFeatureStatusDataItem::stringify(string& valueStr) {
     int32_t result = 0;
@@ -968,16 +992,31 @@ int32_t LocFeatureStatusDataItem::copyFrom(IDataItemCore* src) {
     return result;
 }
 
-int32_t InEmergencyCallDataItem::copyFrom(IDataItemCore* src) {
+void NlpSessionStartedDataItem::stringify(string& valueStr) {
+    int32_t result = 0;
+    ENTRY_LOG();
+    do {
+        STRINGIFY_ERROR_CHECK_AND_DOWN_CAST(
+                NlpSessionStartedDataItem, NETWORK_POSITIONING_STARTED_DATA_ITEM_ID);
+        valueStr.clear ();
+        valueStr += NLP_STARTED_FIELD_NAME;
+        valueStr += ": ";
+        valueStr += (d->mNlpStarted) ? ("true") : ("false");
+    } while (0);
+    EXIT_LOG_WITH_ERROR("%d", result);
+}
+
+int32_t NlpSessionStartedDataItem::copyFrom(IDataItemCore* src) {
     int32_t result = -1;
     ENTRY_LOG();
     do {
         COPIER_ERROR_CHECK_AND_DOWN_CAST(
-                InEmergencyCallDataItem, IN_EMERGENCY_CALL_DATA_ITEM_ID);
-        s->mIsEmergency = d->mIsEmergency;
+                NlpSessionStartedDataItem, NETWORK_POSITIONING_STARTED_DATA_ITEM_ID);
+        s->mNlpStarted = d->mNlpStarted;
         result = 0;
     } while (0);
     EXIT_LOG("%d", result);
     return result;
 }
+
 } //namespace loc_core

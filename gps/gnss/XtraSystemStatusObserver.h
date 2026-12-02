@@ -1,4 +1,4 @@
-/* Copyright (c) 2017-2020 The Linux Foundation. All rights reserved.
+/* Copyright (c) 2017-2021 The Linux Foundation. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -26,6 +26,13 @@
  * IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *
  */
+
+/*
+Changes from Qualcomm Innovation Center are provided under the following license:
+Copyright (c) 2022 Qualcomm Innovation Center, Inc. All rights reserved.
+SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
+
 #ifndef XTRA_SYSTEM_STATUS_OBS_H
 #define XTRA_SYSTEM_STATUS_OBS_H
 
@@ -68,16 +75,17 @@ public :
 
     // IDataItemObserver overrides
     inline virtual void getName(string& name);
-    virtual void notify(const list<IDataItemCore*>& dlist);
+    virtual void notify(const unordered_set<IDataItemCore*>& dlist);
 
     bool updateLockStatus(GnssConfigGpsLock lock);
     bool updateConnections(uint64_t allConnections,
-            loc_core::NetworkInfoType* networkHandleInfo);
+            loc_core::NetworkInfoType* networkHandleInfo, bool roaming);
     bool updateTac(const string& tac);
     bool updateMccMnc(const string& mccmnc);
     bool updateXtraThrottle(const bool enabled);
     inline const MsgTask* getMsgTask() { return mMsgTask; }
     void subscribe(bool yes);
+    bool notifySessionStart();
     bool onStatusRequested(int32_t xtraStatusUpdated);
     void startDgnssSource(const StartDgnssNtripParams& params);
     void restartDgnssSource();
@@ -91,20 +99,25 @@ private:
     LocIpc mIpc;
     uint64_t mConnections;
     loc_core::NetworkInfoType mNetworkHandle[MAX_NETWORK_HANDLES];
+    bool mRoaming;
     string mTac;
     string mMccmnc;
     bool mXtraThrottle;
     bool mReqStatusReceived;
     bool mIsConnectivityStatusKnown;
-    shared_ptr<LocIpcSender> mSender;
+    shared_ptr<LocIpcSender> mXtraSender;
+    shared_ptr<LocIpcSender> mDgnssSender;
     string mNtripParamsString;
 
     class DelayLocTimer : public LocTimer {
-        LocIpcSender& mSender;
+        LocIpcSender& mXtraSender;
+        LocIpcSender& mDgnssSender;
     public:
-        DelayLocTimer(LocIpcSender& sender) : mSender(sender) {}
+        DelayLocTimer(LocIpcSender& xtraSender, LocIpcSender& dgnssSender) :
+                mXtraSender(xtraSender), mDgnssSender(dgnssSender) {}
         void timeOutCallback() override {
-            LocIpc::send(mSender, (const uint8_t*)"halinit", sizeof("halinit"));
+            LocIpc::send(mXtraSender, (const uint8_t*)"halinit", sizeof("halinit"));
+            LocIpc::send(mDgnssSender, (const uint8_t*)"halinit", sizeof("halinit"));
         }
     } mDelayLocTimer;
 };

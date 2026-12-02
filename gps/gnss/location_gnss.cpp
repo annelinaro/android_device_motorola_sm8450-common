@@ -1,4 +1,4 @@
-/* Copyright (c) 2017-2020, The Linux Foundation. All rights reserved.
+/* Copyright (c) 2017-2021, The Linux Foundation. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -68,6 +68,8 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 static GnssAdapter* gGnssAdapter = NULL;
 
+typedef void (createOSFramework)();
+
 static void initialize();
 static void deinitialize();
 
@@ -105,7 +107,7 @@ static void getDebugReport(GnssDebugReport& report);
 static void updateConnectionStatus(bool connected, int8_t type, bool roaming,
                                    NetworkHandle networkHandle, string& apn);
 static void getGnssEnergyConsumed(GnssEnergyConsumedCallback energyConsumedCb);
-static void enableNfwLocationAccess(bool enable);
+static void enableNfwLocationAccess(std::vector<std::string>& enabledNfws);
 static void nfwInit(const NfwCbInfo& cbInfo);
 static void getPowerStateChanges(std::function<void(bool)> powerStateCb);
 
@@ -123,7 +125,6 @@ static uint32_t setConstrainedTunc (bool enable, float tuncConstraint,
 static uint32_t setPositionAssistedClockEstimator(bool enable);
 static uint32_t gnssUpdateSvConfig(const GnssSvTypeConfig& constellationEnablementConfig,
                                    const GnssSvIdConfig& blacklistSvConfig);
-static uint32_t gnssResetSvConfig();
 static uint32_t configLeverArm(const LeverArmConfigInfo& configInfo);
 static uint32_t configRobustLocation(bool enable, bool enableForE911);
 static uint32_t configMinGpsWeek(uint16_t minGpsWeek);
@@ -142,6 +143,12 @@ static void measCorrClose();
 static uint32_t antennaInfoInit(const antennaInfoCb antennaInfoCallback);
 static void antennaInfoClose();
 static uint32_t configEngineRunState(PositioningEngineMask engType, LocEngineRunState engState);
+static uint32_t configOutputNmeaTypes(GnssNmeaTypesMask enabledNmeaTypes);
+static void powerIndicationInit(const powerIndicationCb powerIndicationCallback);
+static void powerIndicationRequest();
+static void setAddressRequestCb(const std::function<void(const Location&)> addressRequestCb);
+static void injectLocationAndAddr(const Location& location, const GnssCivicAddress& addr);
+static uint32_t setOptInStatus(bool userConsent);
 
 static const GnssInterface gGnssInterface = {
     sizeof(GnssInterface),
@@ -201,7 +208,13 @@ static const GnssInterface gGnssInterface = {
     gnssUpdateSecondaryBandConfig,
     gnssGetSecondaryBandConfig,
     resetNetworkInfo,
-    configEngineRunState
+    configEngineRunState,
+    configOutputNmeaTypes,
+    powerIndicationInit,
+    powerIndicationRequest,
+    setAddressRequestCb,
+    injectLocationAndAddr,
+    setOptInStatus,
 };
 
 #ifndef DEBUG_X86
@@ -214,10 +227,22 @@ const GnssInterface* getGnssInterface()
    return &gGnssInterface;
 }
 
+static void createOSFrameworkInstance() {
+    void* libHandle = nullptr;
+    createOSFramework* getter = (createOSFramework*)dlGetSymFromLib(libHandle,
+            "liblocationservice_glue.so", "createOSFramework");
+    if (getter != nullptr) {
+        (*getter)();
+    } else {
+        LOC_LOGe("dlGetSymFromLib failed for liblocationservice_glue.so");
+    }
+}
+
 static void initialize()
 {
     if (NULL == gGnssAdapter) {
         gGnssAdapter = new GnssAdapter();
+        createOSFrameworkInstance();
     }
 }
 
@@ -453,9 +478,9 @@ static void getGnssEnergyConsumed(GnssEnergyConsumedCallback energyConsumedCb) {
     }
 }
 
-static void enableNfwLocationAccess(bool enable) {
+static void enableNfwLocationAccess(std::vector<std::string>& enabledNfws) {
     if (NULL != gGnssAdapter) {
-        gGnssAdapter->nfwControlCommand(enable);
+        gGnssAdapter->nfwControlCommand(enabledNfws);
     }
 }
 
@@ -633,6 +658,58 @@ static void disablePPENtripStream(){
 static uint32_t configEngineRunState(PositioningEngineMask engType, LocEngineRunState engState) {
     if (NULL != gGnssAdapter) {
         return gGnssAdapter->configEngineRunStateCommand(engType, engState);
+    } else {
+        return 0;
+    }
+}
+
+static uint32_t configOutputNmeaTypes (GnssNmeaTypesMask enabledNmeaTypes) {
+    if (NULL != gGnssAdapter) {
+        return gGnssAdapter->configOutputNmeaTypesCommand(enabledNmeaTypes);
+    } else {
+        return 0;
+    }
+}
+
+static void powerIndicationInit(const powerIndicationCb powerIndicationCallback) {
+    if (NULL != gGnssAdapter) {
+        gGnssAdapter->powerIndicationInitCommand(powerIndicationCallback);
+    }
+}
+
+static void powerIndicationRequest() {
+    if (NULL != gGnssAdapter) {
+        gGnssAdapter->powerIndicationRequestCommand();
+    }
+}
+
+static void setAddressRequestCb(const std::function<void(const Location&)> addressRequestCb) {
+    if (NULL != gGnssAdapter) {
+        gGnssAdapter->setAddressRequestCbCommand(addressRequestCb);
+    }
+}
+
+static void injectLocationAndAddr(const Location& location, const GnssCivicAddress& addr) {
+    if (NULL != gGnssAdapter) {
+        gGnssAdapter->injectLocationAndAddrCommand(location, addr);
+    }
+}
+
+static uint32_t setOptInStatus(bool userConsent) {
+    if (NULL != gGnssAdapter) {
+        struct RespMsg : public LocMsg {
+            uint32_t mSessionId;
+            inline RespMsg(uint32_t id) : LocMsg(), mSessionId(id) {}
+            inline void proc() const override {
+                gGnssAdapter->reportResponse(LOCATION_ERROR_SUCCESS, mSessionId);
+            }
+        };
+
+        uint32_t sessionId = gGnssAdapter->generateSessionId();
+        gGnssAdapter->getSystemStatus()->eventOptInStatus(userConsent);
+        gGnssAdapter->sendMsg(new RespMsg(sessionId));
+
+        return sessionId;
     } else {
         return 0;
     }

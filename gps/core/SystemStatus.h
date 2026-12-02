@@ -198,16 +198,18 @@ public:
     uint32_t mJammerGlo;
     uint32_t mJammerBds;
     uint32_t mJammerGal;
-    double   mAgcGps;
-    double   mAgcGlo;
-    double   mAgcBds;
-    double   mAgcGal;
+    uint32_t   mAgcGps;
+    uint32_t   mAgcGlo;
+    uint32_t   mAgcBds;
+    uint32_t   mAgcGal;
     uint32_t mGloBpAmpI;
     uint32_t mGloBpAmpQ;
     uint32_t mBdsBpAmpI;
     uint32_t mBdsBpAmpQ;
     uint32_t mGalBpAmpI;
     uint32_t mGalBpAmpQ;
+    uint32_t mJammedSignalsMask;
+    std::vector<GnssJammerData> mJammerData;
     inline SystemStatusRfAndParams() :
         mPgaGain(0),
         mGpsBpAmpI(0),
@@ -227,7 +229,8 @@ public:
         mBdsBpAmpI(0),
         mBdsBpAmpQ(0),
         mGalBpAmpI(0),
-        mGalBpAmpQ(0) {}
+        mGalBpAmpQ(0),
+        mJammedSignalsMask(0) {}
     inline SystemStatusRfAndParams(const SystemStatusPQWM1& nmea);
     bool equals(const SystemStatusItemBase& peer) override;
     void dump(void) override;
@@ -513,9 +516,8 @@ public:
     inline SystemStatusNetworkInfo(int32_t type=0, std::string typeName="", string subTypeName="",
             bool connected=false, bool roaming=false,
             uint64_t networkHandle=NETWORK_HANDLE_UNKNOWN, string apn = "") :
-                mDataItem((NetworkType)type, type, typeName,
-                        subTypeName, connected && (!roaming), connected, roaming, networkHandle,
-                        apn) {}
+                mDataItem((NetworkType)type, type, typeName, subTypeName, connected && (!roaming),
+                          connected, roaming, networkHandle, apn) {}
     inline SystemStatusNetworkInfo(const NetworkInfoDataItem& itemBase): mDataItem(itemBase) {}
     inline bool equals(const SystemStatusItemBase& peer) override {
         const NetworkInfoDataItem peerDI = ((const SystemStatusNetworkInfo&)peer).mDataItem;
@@ -538,10 +540,10 @@ public:
         memcpy(mDataItem.mAllNetworkHandles,
                static_cast<SystemStatusNetworkInfo&>(curInfo).mDataItem.getNetworkHandle(),
                sizeof(mDataItem.mAllNetworkHandles));
-         // Update the apn for non-mobile type connections.
-         if (TYPE_MOBILE != mDataItem.mType && apn.compare("") != 0) {
+        // Update the apn for non-mobile type connections.
+        if (TYPE_MOBILE != mDataItem.mType && apn.compare("") != 0) {
             mDataItem.mApn = apn;
-         }
+        }
         if (mDataItem.mConnected) {
             mDataItem.mAllTypes |= allTypes;
             for (uint8_t i = 0; i < MAX_NETWORK_HANDLES; ++i) {
@@ -604,7 +606,8 @@ public:
     }
     inline void dump(void) override {
         LOC_LOGD("NetworkInfo: mAllTypes=%" PRIx64 " connected=%u mType=%x mApn=%s",
-                mDataItem.mAllTypes, mDataItem.mConnected, mDataItem.mType, mDataItem.mApn.c_str());
+                 mDataItem.mAllTypes, mDataItem.mConnected, mDataItem.mType,
+                 mDataItem.mApn.c_str());
     }
 };
 
@@ -824,6 +827,21 @@ public:
     }
 };
 
+class SystemStatusInEmergencyCall : public SystemStatusItemBase {
+public:
+    InEmergencyCallDataItem mDataItem;
+    inline SystemStatusInEmergencyCall(bool value = false): mDataItem(value) {}
+    inline SystemStatusInEmergencyCall(const InEmergencyCallDataItem& itemBase):
+            mDataItem(itemBase) {}
+    inline bool equals(const SystemStatusItemBase& peer) override {
+        return mDataItem.mIsEmergency ==
+                    ((const SystemStatusInEmergencyCall&)peer).mDataItem.mIsEmergency;
+    }
+    inline void dump(void) override {
+        LOC_LOGd("In Emergency Call: %d", mDataItem.mIsEmergency);
+    }
+};
+
 class SystemStatusLocFeatureStatus : public SystemStatusItemBase {
 public:
     LocFeatureStatusDataItem mDataItem;
@@ -841,18 +859,18 @@ public:
     }
 };
 
-class SystemStatusInEmergencyCall : public SystemStatusItemBase {
+class SystemStatusNlpSessionStarted : public SystemStatusItemBase {
 public:
-    InEmergencyCallDataItem mDataItem;
-    inline SystemStatusInEmergencyCall(bool value = false): mDataItem(value) {}
-    inline SystemStatusInEmergencyCall(const InEmergencyCallDataItem& itemBase):
-            mDataItem(itemBase) {}
+    NlpSessionStartedDataItem mDataItem;
+    inline SystemStatusNlpSessionStarted(bool value = false): mDataItem(value) {}
+    inline SystemStatusNlpSessionStarted(const NlpSessionStartedDataItem& itemBase):
+        mDataItem(itemBase) {}
     inline bool equals(const SystemStatusItemBase& peer) override {
-        return mDataItem.mIsEmergency ==
-                    ((const SystemStatusInEmergencyCall&)peer).mDataItem.mIsEmergency;
+        return mDataItem.mNlpStarted ==
+            ((const SystemStatusNlpSessionStarted&)peer).mDataItem.mNlpStarted;
     }
     inline void dump(void) override {
-        LOC_LOGd("In Emergency Call: %d", mDataItem.mIsEmergency);
+        LOC_LOGd("NLP Session started: %d", mDataItem.mNlpStarted);
     }
 };
 
@@ -908,6 +926,7 @@ public:
     std::vector<SystemStatusBtDeviceScanDetail> mBtDeviceScanDetail;
     std::vector<SystemStatusBtleDeviceScanDetail> mBtLeDeviceScanDetail;
     std::vector<SystemStatusLocFeatureStatus>  mLocFeatureStatus;
+    std::vector<SystemStatusNlpSessionStarted>  mNlpSessionStarted;
 };
 
 /******************************************************************************
@@ -926,6 +945,7 @@ private:
     // Data members
     static pthread_mutex_t                    mMutexSystemStatus;
     SystemStatusReports mCache;
+    bool mTracking;
 
     template <typename TYPE_REPORT, typename TYPE_ITEM>
     bool setIteminReport(TYPE_REPORT& report, TYPE_ITEM&& s);
@@ -947,7 +967,9 @@ public:
     bool eventPosition(const UlpLocation& location,const GpsLocationExtended& locationEx);
     bool eventDataItemNotify(IDataItemCore* dataitem);
     bool setNmeaString(const char *data, uint32_t len);
-    bool getReport(SystemStatusReports& reports, bool isLatestonly = false) const;
+    bool getReport(SystemStatusReports& reports, bool isLatestonly = false,
+            bool inSessionOnly = true) const;
+    void setEngineDebugDataInfo(const GnssEngineDebugDataInfo& gnssEngineDebugDataInfo);
     bool setDefaultGnssEngineStates(void);
     bool eventConnectionStatus(bool connected, int8_t type,
                                bool roaming, NetworkHandle networkHandle, string& apn);
@@ -955,8 +977,10 @@ public:
     void resetNetworkInfo();
     bool eventOptInStatus(bool userConsent);
     bool eventRegionStatus(bool region);
-    bool eventLocFeatureStatus(std::unordered_set<int> fids);
     bool eventInEmergencyCall(bool isEmergency);
+    void setTracking(bool tracking);
+    bool eventLocFeatureStatus(std::unordered_set<int> fids);
+    bool eventNlpSessionStatus(bool nlpStarted);
 };
 
 } // namespace loc_core

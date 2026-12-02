@@ -18,18 +18,12 @@
  * limitations under the License.
  */
 
-/* ​​​​​Changes from Qualcomm Innovation Center are provided under the following license:
- * Copyright (c) 2023 Qualcomm Innovation Center, Inc. All rights reserved.
- * SPDX-License-Identifier: BSD-3-Clause-Clear
- */
-
 #ifndef ANDROID_HARDWARE_GNSS_V2_1_GNSSMEASUREMENT_H
 #define ANDROID_HARDWARE_GNSS_V2_1_GNSSMEASUREMENT_H
 
 #include <android/hardware/gnss/2.1/IGnssMeasurement.h>
 #include <hidl/MQDescriptor.h>
 #include <hidl/Status.h>
-#include "MeasurementAPIClient.h"
 
 namespace android {
 namespace hardware {
@@ -45,7 +39,7 @@ using ::android::sp;
 
 class MeasurementAPIClient;
 struct GnssMeasurement : public V2_1::IGnssMeasurement {
-    GnssMeasurement();
+    GnssMeasurement(const sp<GnssMeasurement>& self);
     ~GnssMeasurement();
 
     /*
@@ -72,17 +66,20 @@ struct GnssMeasurement : public V2_1::IGnssMeasurement {
 
  private:
     struct GnssMeasurementDeathRecipient : hidl_death_recipient {
-        GnssMeasurementDeathRecipient(sp<GnssMeasurement> gnssMeasurement) :
+        GnssMeasurementDeathRecipient(const sp<GnssMeasurement>& gnssMeasurement) :
             mGnssMeasurement(gnssMeasurement) {
         }
         ~GnssMeasurementDeathRecipient() = default;
         virtual void serviceDied(uint64_t cookie, const wp<IBase>& who) override;
-        sp<GnssMeasurement> mGnssMeasurement;
+        const wp<GnssMeasurement> mGnssMeasurement;
     };
 
-    template <typename T>
-    Return<IGnssMeasurement::GnssMeasurementStatus> setCallback(
-            const sp<T>& callback, sp<T>& myCallback, GnssPowerMode powerMode);
+    void handleClientDeath();
+
+ private:
+    // this has to be a reference, not a copy
+    // because the pointer is not set when mSelf is assigned
+    const sp<GnssMeasurement>& mSelf;
     sp<GnssMeasurementDeathRecipient> mGnssMeasurementDeathRecipient = nullptr;
     sp<V1_0::IGnssMeasurementCallback> mGnssMeasurementCbIface = nullptr;
     sp<V1_1::IGnssMeasurementCallback> mGnssMeasurementCbIface_1_1 = nullptr;
