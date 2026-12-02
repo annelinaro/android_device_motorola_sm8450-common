@@ -1,0 +1,7 @@
+LOCAL_PATH := $(call my-dir)
+
+ifeq ($(strip $(BOARD_KERNEL_SEPARATED_DTBO)),true)
+MKDTIMG := $(HOST_OUT_EXECUTABLES)/mkdtimg$(HOST_EXECUTABLE_SUFFIX)
+$(BOARD_PREBUILT_DTBOIMAGE): $(MKDTIMG) $(INSTALLED_KERNEL_TARGET)
+	$(MKDTIMG) create $@ --page_size=$(BOARD_KERNEL_PAGESIZE) $$(find $(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/arch/arm64/boot/dts -name '*.dtbo')
+endif
