@@ -1,0 +1,44 @@
+# Denials from PenguinOS #38 test runs (2026-11-30), vendor side.
+
+# Speaker amp (Awinic) calibration: the kernel's direct read of /mnt/vendor/persist is neverallowed
+# (QTI domain.te); the firmware_aw_cali.bin symlink is then served by ueventd, which hardware/motorola
+# allows. Silence the expected kernel attempt.
+dontaudit kernel mnt_vendor_file:dir search;
+dontaudit kernel vendor_persist_audio_file:dir search;
+dontaudit kernel vendor_persist_audio_file:file r_file_perms;
+
+# USB HAL reads the controller and UDC state
+allow vendor_hal_usb_qti sysfs_udc:dir search;
+allow vendor_hal_usb_qti vendor_sysfs_usb_controller:dir search;
+allow vendor_hal_usb_qti vendor_sysfs_usb_controller:file r_file_perms;
+
+# rc files set VM swappiness. (persist.vendor.camera.privapp.list comes from vendor.prop; vendor_init
+# setting it is neverallowed by QTI property.te, so silence the redundant rc setprop.)
+dontaudit vendor_init vendor_persist_camera_prop:property_service set;
+allow vendor_init vendor_proc_swappiness:file w_file_perms;
+allow vendor_qti_init_shell vendor_proc_swappiness:file w_file_perms;
+
+# NFC HAL sets its debug mask property
+set_prop(hal_nfc_default, vendor_nfc_prop)
+
+# Location daemon stops its XTRA helper
+allow vendor_location vendor_location_xtra_daemon:process signal;
+
+# servicemanager calls back into the poweropt service (registration)
+allow servicemanager vendor_hal_poweroptservice_qti:binder call;
+
+# Battery current for the framework (charging info)
+r_dir_file(system_server, vendor_sysfs_battery_supply)
+
+# Motorola camera HAL enumerates every system property at start: noise only
+dontaudit hal_camera_default property_type:file r_file_perms;
+
+# High touch polling rate: init rc writes the Goodix interpolation node on persist.sys.touch.high_polling
+get_prop(vendor_init, touch_high_polling_prop)
+allow vendor_init vendor_sysfs_touchpanel:file w_file_perms;
+
+# Limit charging to 80%: init rc programs the Motorola adaptive charge driver on persist.sys.charge_limit
+type vendor_sysfs_adaptive_charge, fs_type, sysfs_type;
+get_prop(vendor_init, charge_limit_prop)
+allow vendor_init vendor_sysfs_adaptive_charge:dir search;
+allow vendor_init vendor_sysfs_adaptive_charge:file { setattr w_file_perms };

@@ -1,0 +1,9 @@
+// izat.conf is Motorola's; gps.conf, flp.conf, gnss_antenna_info.conf and the gnss
+// seccomp policies come from hardware/qcom/gps (same install paths, A17 emits rules for both).
+
+prebuilt_etc {
+    name: "izat.conf",
+    vendor: true,
+    src: "izat.conf",
+}
+

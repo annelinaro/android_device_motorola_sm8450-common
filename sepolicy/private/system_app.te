@@ -1,0 +1,4 @@
+# MotoActions (system uid) toggles the high touch polling rate
+set_prop(system_app, touch_high_polling_prop)
+# MotoActions (system uid) toggles the charge limit
+set_prop(system_app, charge_limit_prop)
