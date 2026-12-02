@@ -292,7 +292,8 @@ PRODUCT_SOONG_NAMESPACES += \
     $(LOCAL_PATH) \
     hardware/google/interfaces \
     hardware/motorola \
-    kernel/motorola/sm8475
+    kernel/motorola/sm8475 \
+    kernel/motorola/sm8475-modules
 
 PRODUCT_PACKAGES += \
     extphonelib \
