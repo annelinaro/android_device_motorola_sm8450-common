@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-    com.qti.phone (QtiTelephony, QTI LA.QSSI.17 build) is installed as a privileged app.
-    Entry taken from AOSPA vendor/qcom/common telephony_system-ext_privapp-permissions-qti.xml.
--->
+
 <permissions>
     <privapp-permissions package="com.qti.phone">
         <permission name="android.permission.WRITE_SECURE_SETTINGS"/>
