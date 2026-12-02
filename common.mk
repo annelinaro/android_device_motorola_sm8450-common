@@ -1,3 +1,5 @@
+TARGET_USES_KERNEL_PLATFORM := false
+
 PRODUCT_PACKAGES += \
     vendor_bt_firmware_mountpoint \
     vendor_dsp_mountpoint \
