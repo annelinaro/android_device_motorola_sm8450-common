@@ -38,10 +38,7 @@ BOARD_RAMDISK_USE_LZ4 := true
 BOARD_USES_GENERIC_KERNEL_IMAGE := true
 TARGET_KERNEL_SOURCE := kernel/motorola/sm8475
 TARGET_USES_KERNEL_PLATFORM := false
-TARGET_KERNEL_CONFIG := \
-    gki_defconfig \
-    vendor/waipio_GKI.config \
-    vendor/ext_config/moto-waipio.config
+TARGET_KERNEL_CONFIG := vendor/hiphi-qgki_defconfig
 KERNEL_DEFCONFIG := vendor/hiphi-qgki_defconfig
 KERNEL_CLANG_VERSION := r596125
 KERNEL_FULL_LLVM := true
