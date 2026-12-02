@@ -36,3 +36,9 @@ prebuilt_etc {
         "13.1_config.sql",
     ],
 }
+
+python_binary_host {
+    name: "generate_qcril_db",
+    main: "generate_qcril_db.py",
+    srcs: ["generate_qcril_db.py"],
+}
