@@ -6,4 +6,4 @@ service penguin_diag /vendor/bin/penguin-diag.sh
     group root system
     oneshot
     disabled
-    seclabel u:r:vendor_init:s0
+    seclabel u:r:shell:s0
