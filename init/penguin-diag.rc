@@ -1,0 +1,9 @@
+on early-init
+    start penguin_diag
+
+service penguin_diag /vendor/bin/penguin-diag.sh
+    user root
+    group root system
+    oneshot
+    disabled
+    seclabel u:r:vendor_init:s0
