@@ -36,91 +36,12 @@ BOARD_KERNEL_PAGESIZE := 4096
 BOARD_MKBOOTIMG_ARGS += --header_version $(BOARD_BOOT_HEADER_VERSION)
 BOARD_RAMDISK_USE_LZ4 := true
 BOARD_USES_GENERIC_KERNEL_IMAGE := true
-TARGET_KERNEL_SOURCE := kernel/motorola/sm8475
-TARGET_USES_KERNEL_PLATFORM := false
-TARGET_KERNEL_CONFIG := vendor/hiphi-qgki_defconfig
-KERNEL_DEFCONFIG := vendor/hiphi-qgki_defconfig
-KERNEL_CLANG_VERSION := r596125
-KERNEL_FULL_LLVM := true
-
-TARGET_KERNEL_EXT_MODULE_ROOT := kernel/motorola/sm8475-modules
-
-KERNEL_MODULES_INSTALL := dlkm
-KERNEL_MODULES_OUT := $(OUT_DIR)/target/product/hiphi/$(KERNEL_MODULES_INSTALL)/lib/modules
-BOARD_VENDOR_KERNEL_MODULES := $(addprefix $(KERNEL_MODULES_OUT)/,$(strip $(shell cat $(COMMON_PATH)/modules.load)))
-BOARD_VENDOR_KERNEL_MODULES_LOAD := $(strip $(shell cat $(COMMON_PATH)/modules.load))
-BOARD_VENDOR_KERNEL_MODULES_BLOCKLIST_FILE := $(TARGET_KERNEL_SOURCE)/modules.vendor_blocklist.msm.waipio
-BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD := $(strip $(shell cat $(COMMON_PATH)/modules.load.vendor_boot))
-BOARD_VENDOR_RAMDISK_KERNEL_MODULES_BLOCKLIST_FILE := $(BOARD_VENDOR_KERNEL_MODULES_BLOCKLIST_FILE)
-BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD := $(strip $(shell cat $(COMMON_PATH)/modules.load.recovery))
 BOOT_KERNEL_MODULES := $(BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD)
-
-TARGET_KERNEL_EXT_MODULES := \
-    qcom/opensource/mmrm-driver \
-    qcom/opensource/audio-kernel \
-    qcom/opensource/camera-kernel \
-    qcom/opensource/cvp-kernel \
-    qcom/opensource/dataipa/drivers/platform/msm \
-    qcom/opensource/datarmnet/core \
-    qcom/opensource/datarmnet-ext/aps \
-    qcom/opensource/datarmnet-ext/offload \
-    qcom/opensource/datarmnet-ext/shs \
-    qcom/opensource/datarmnet-ext/perf \
-    qcom/opensource/datarmnet-ext/perf_tether \
-    qcom/opensource/datarmnet-ext/sch \
-    qcom/opensource/datarmnet-ext/wlan \
-    qcom/opensource/display-drivers/msm \
-    qcom/opensource/eva-kernel \
-    qcom/opensource/video-driver \
-    qcom/opensource/wlan/qcacld-3.0/.qca6490
-
-TARGET_KERNEL_EXT_MODULES += \
-    motorola/drivers/mmi_annotate \
-    motorola/drivers/mmi_info \
-    motorola/drivers/power/bm_adsp_ulog \
-    motorola/drivers/power/mmi_charger \
-    motorola/drivers/power/qti_glink_charger \
-    motorola/drivers/power/qpnp_adaptive_charge \
-    motorola/drivers/power/bq27426_fg_mmi \
-    motorola/drivers/power/cw2217b_fg_mmi \
-    motorola/drivers/power/sgm4154x_charger_lite \
-    motorola/drivers/misc/utag \
-    motorola/drivers/misc/mmi_stow \
-    motorola/drivers/mmi_relay \
-    motorola/drivers/moto_f_mass_storage \
-    motorola/drivers/moto_f_usbnet \
-    motorola/drivers/misc/mmi_sys_temp \
-    motorola/drivers/power/smart_pen_charger \
-    motorola/drivers/watchdogtest \
-    motorola/drivers/regulator/dio8015 \
-    motorola/drivers/regulator/wl2864c \
-    motorola/drivers/regulator/wl2866d \
-    motorola/drivers/regulator/wl2868c \
-    motorola/drivers/regulator/slg5bm43670 \
-    motorola/drivers/sensors \
-    motorola/drivers/misc/awinic/sarsensor \
-    motorola/drivers/misc/hall \
-    motorola/drivers/misc/sx937x \
-    motorola/drivers/misc/sx937x_multi \
-    motorola/drivers/input/touchscreen/touchscreen_mmi \
-    motorola/drivers/input/touchscreen/goodix_berlin_mmi \
-    motorola/drivers/input/touchscreen/stmicro_mmi \
-    motorola/drivers/input/touchscreen/focaltech_touch_v3 \
-    motorola/drivers/input/misc/fpc_fps_mmi \
-    motorola/drivers/input/misc/goodix_fod_mmi \
-    motorola/drivers/input/misc/rbs_fod_mmi \
-    motorola/drivers/moto_mm \
-    motorola/drivers/moto_swap \
-    motorola/drivers/nfc/st21nfc \
-    motorola/drivers/nfc/sn2xx \
-    motorola/drivers/ese/st54x \
-    motorola/drivers/wlan_antenna
 
 BOARD_INCLUDE_DTB_IN_BOOTIMG := true
 BOARD_USES_QCOM_MERGE_DTBS_SCRIPT := true
 TARGET_NEEDS_DTBOIMAGE := true
 BOARD_KERNEL_SEPARATED_DTBO := true
-BOARD_PREBUILT_DTBOIMAGE := $(PRODUCT_OUT)/prebuilt_dtbo.img
 
 BOARD_USES_QCOM_HARDWARE := true
 TARGET_BOARD_PLATFORM := taro
