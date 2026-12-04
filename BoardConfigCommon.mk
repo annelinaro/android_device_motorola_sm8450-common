@@ -80,6 +80,8 @@ BOARD_USES_ALSA_AUDIO := true
 TARGET_USES_QCOM_MM_AUDIO := true
 TARGET_PAL_SPKR_PROTECTION_PATH := /mnt/vendor/persist/factory/audio/audio.cal
 
+SOONG_CONFIG_android_hardware_audio_run_64bit := true
+
 TARGET_FS_CONFIG_GEN := $(COMMON_PATH)/config.fs
 
 BOARD_VENDOR_QCOM_GPS_LOC_API_HARDWARE := default
