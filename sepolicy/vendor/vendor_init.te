@@ -1,5 +1,4 @@
 set_prop(vendor_init, audio_prop)
-set_prop(vendor_init, net_radio_prop)
 set_prop(vendor_init, vendor_cnd_prop)
 set_prop(vendor_init, vendor_data_qmipriod_prop)
 set_prop(vendor_init, vendor_data_shsusr_prop)
