@@ -19,7 +19,7 @@ bool setDeviceSpecificMode(Mode type, bool enabled) {
     if (type == Mode::LAUNCH) {
         if (enabled) {
             int resources[] = {0x702, 0x20F, 0x30F};
-            int handle = interaction_with_handle(0, 2000, resources, 3);
+            int handle = interaction_with_handle(0, 2000, 3, resources);
             if (handle == -1) {
                 LOG(ERROR) << "Launch boost failed to acquire lock";
             }
