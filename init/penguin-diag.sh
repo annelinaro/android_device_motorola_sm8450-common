@@ -3,7 +3,7 @@ grep -q " /metadata " /proc/mounts 2>/dev/null || mount -t ext4 /dev/block/by-na
 : > /metadata/penguin-dmesg-full.txt 2>/dev/null
 dmesg > /metadata/penguin-dmesg-early.txt 2>/dev/null
 i=0
-while [ $i -lt 30 ]; do
+while [ $i -lt 78 ]; do
     grep -q " /metadata " /proc/mounts 2>/dev/null || mount -t ext4 /dev/block/by-name/metadata /metadata 2>/dev/null
     dmesg > /metadata/penguin-dmesg.txt 2>/dev/null
     grep -E "processing action|SVC_EXEC" /metadata/penguin-dmesg.txt >> /metadata/penguin-init-actions.txt 2>/dev/null
@@ -26,5 +26,9 @@ while [ $i -lt 30 ]; do
     done
     sync
     i=$((i + 1))
-    sleep 5
+    if [ $i -lt 60 ]; then
+        sleep 1
+    else
+        sleep 5
+    fi
 done
