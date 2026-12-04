@@ -14,7 +14,7 @@ while [ $i -lt 30 ]; do
     /system/bin/ps -A > /metadata/.penguin-ps.tmp 2>/dev/null && mv /metadata/.penguin-ps.tmp /metadata/penguin-ps.txt 2>/dev/null
     /system/bin/service list >> /metadata/penguin-services.txt 2>> /metadata/penguin-diag-err.txt
     /system/bin/lshal > /metadata/penguin-lshal.txt 2>> /metadata/penguin-diag-err.txt
-    for name in keystore2 keymint vold vdc init keymaster qseecomd hwservicemanager servicemanager gatekeeper; do
+    for name in keystore2 keymint vold vdc init keymaster qseecomd hwservicemanager servicemanager gatekeeper apexd; do
         for pid in $(/system/bin/ps -A 2>/dev/null | grep -w "$name" | awk "{print \$2}"); do
             echo "== $name $pid ==" >> /metadata/penguin-stacks.txt 2>/dev/null
             cat /proc/$pid/wchan >> /metadata/penguin-stacks.txt 2>/dev/null
