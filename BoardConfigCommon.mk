@@ -79,6 +79,7 @@ BOARD_USES_ALSA_AUDIO := true
 TARGET_USES_QCOM_MM_AUDIO := true
 TARGET_PAL_SPKR_PROTECTION_PATH := /mnt/vendor/persist/factory/audio/audio.cal
 
+SOONG_CONFIG_NAMESPACES += android_hardware_audio
 SOONG_CONFIG_android_hardware_audio_run_64bit := true
 
 TARGET_POWERHAL_MODE_EXT := device/motorola/sm8450-common/power/power-mode-ext.cpp
