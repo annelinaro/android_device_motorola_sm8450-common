@@ -101,16 +101,3 @@ sh_binary {
     src: "init.qcom.sh",
     vendor: true,
 }
-
-prebuilt_etc {
-    name: "penguin-diag.rc",
-    src: "penguin-diag.rc",
-    sub_dir: "init",
-    vendor: true,
-}
-
-sh_binary {
-    name: "penguin-diag.sh",
-    src: "penguin-diag.sh",
-    vendor: true,
-}
