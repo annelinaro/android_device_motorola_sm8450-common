@@ -212,7 +212,6 @@ ro.hardware.keystore_desede=true
 debug.c2.use_dmabufheaps=1
 debug.stagefright.c2inputsurface=-1
 
-ro.mot.build.customerid=global
 
 ro.vendor.extension_library=libqti-perfd-client.so
 vendor.pasr.activemode.enabled=false
