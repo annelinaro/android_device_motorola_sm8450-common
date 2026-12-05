@@ -16,7 +16,7 @@ PRODUCT_USE_DYNAMIC_PARTITIONS := true
 
 PRODUCT_ENABLE_UFFD_GC := true
 
-$(call soong_config_set,ufsbsg,ufsframework,bsg)
+$(call soong_config_set,ufsbsg,ufsframework,sg)
 
 PRODUCT_PROPERTY_OVERRIDES += \
     debug.sf.enable_gl_backpressure=false \
