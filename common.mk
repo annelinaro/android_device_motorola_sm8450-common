@@ -36,6 +36,9 @@ PRODUCT_PROPERTY_OVERRIDES += \
     vendor.audio.use.sw.ape.decoder=false \
     vendor.display.disable_hw_recovery_dump=1 \
     vendor.display.enable_async_powermode=1 \
+    log.tag.PAL=V \
+    log.tag.PLUGIN=V \
+    log.tag.agm_client_wrapper=V \
     vendor.usb.use_gadget_hal=1
 
 $(call soong_config_set_bool,rmnetctl,old_rmnet_data,true)
