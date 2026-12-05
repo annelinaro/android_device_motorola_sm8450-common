@@ -110,6 +110,7 @@ PRODUCT_PACKAGES += \
     libagm_compress_plugin \
     libagm_mixer_plugin \
     libagm_pcm_plugin \
+    vendor.qti.hardware.AGMIPC@1.0-service \
     libpalclient \
     vendor.qti.hardware.ListenSoundModel@1.0-stock \
     libfmpal \
