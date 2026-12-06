@@ -22,7 +22,7 @@ genrule {
     tools: [
         "generate_qcril_db_sm8450",
     ],
-    cmd: "$(location generate_qcril_db) $(out) $(in)",
+    cmd: "$(location generate_qcril_db_sm8450) $(out) $(in)",
     out: ["qcrilNr.db"],
 }
 
