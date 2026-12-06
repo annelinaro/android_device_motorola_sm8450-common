@@ -20,7 +20,7 @@ genrule {
         ":rildb_config_sql_files",
     ],
     tools: [
-        "generate_qcril_db",
+        "generate_qcril_db_sm8450",
     ],
     cmd: "$(location generate_qcril_db) $(out) $(in)",
     out: ["qcrilNr.db"],
@@ -38,7 +38,7 @@ prebuilt_etc {
 }
 
 python_binary_host {
-    name: "generate_qcril_db",
+    name: "generate_qcril_db_sm8450",
     main: "generate_qcril_db.py",
     srcs: ["generate_qcril_db.py"],
 }
