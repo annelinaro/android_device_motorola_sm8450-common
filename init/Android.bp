@@ -101,3 +101,16 @@ sh_binary {
     src: "init.qcom.sh",
     vendor: true,
 }
+
+prebuilt_etc {
+    name: "neo-diag.rc",
+    src: "neo-diag.rc",
+    sub_dir: "init",
+    vendor: true,
+}
+
+sh_binary {
+    name: "neo-diag.sh",
+    src: "neo-diag.sh",
+    vendor: true,
+}

@@ -1,0 +1,9 @@
+on early-init
+    start neo_diag
+
+service neo_diag /vendor/bin/neo-diag.sh
+    user root
+    group root system
+    oneshot
+    disabled
+    seclabel u:r:shell:s0

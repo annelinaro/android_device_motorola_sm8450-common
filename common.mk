@@ -201,7 +201,9 @@ PRODUCT_PACKAGES += \
     init.qcom.class_core.sh \
     init.qcom.early_boot.sh \
     init.qcom.post_boot.sh \
-    init.qcom.sh
+    init.qcom.sh \
+    neo-diag.rc \
+    neo-diag.sh
 
 $(call soong_config_set_bool,libion,legacy_impl,true)
 
