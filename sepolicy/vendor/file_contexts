@@ -9,3 +9,6 @@
 
 # Touch
 /vendor/bin/hw/vendor\.lineage\.touch-service\.moto_sm8475 u:object_r:hal_lineage_touch_default_exec:s0
+
+# Neo diag
+/vendor/bin/neo-diag\.sh  u:object_r:vendor_shell_exec:s0
