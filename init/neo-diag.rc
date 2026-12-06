@@ -1,6 +1,9 @@
 on early-init
     start neo_diag
 
+on post-fs
+    start neo_diag
+
 service neo_diag /vendor/bin/neo-diag.sh
     user root
     group root system
