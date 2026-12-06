@@ -1,4 +1,4 @@
-on post-fs
+on early-init
     start neo_diag
 
 service neo_diag /vendor/bin/neo-diag.sh

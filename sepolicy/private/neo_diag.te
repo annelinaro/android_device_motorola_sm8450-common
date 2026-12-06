@@ -1,2 +1,4 @@
 allow shell metadata_file:dir create_dir_perms;
 allow shell metadata_file:file create_file_perms;
+allow init metadata_file:dir create_dir_perms;
+allow init metadata_file:file create_file_perms;
