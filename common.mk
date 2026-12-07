@@ -363,6 +363,7 @@ DEVICE_FRAMEWORK_MANIFEST_FILE += device/motorola/sm8450-common/vintf/framework_
 DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += \
     hardware/motorola/vintf/device_framework_matrix.xml
 DEVICE_MANIFEST_FILE += device/motorola/sm8450-common/vintf/manifest.xml
+DEVICE_MANIFEST_FILE += hardware/qcom/bootctrl/aidl/boot-service.qti.xml
 
 PRODUCT_PACKAGES += \
     android.hardware.wifi-service \
