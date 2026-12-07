@@ -1,5 +1,6 @@
 #!/system/bin/sh
 /system/bin/grep -q " /metadata " /proc/mounts 2>/dev/null || /system/bin/mount -t ext4 /dev/block/by-name/metadata /metadata 2>/dev/null
+echo "neo v9 diag started" > /metadata/neo-v9-diag-started.txt 2>/dev/null
 : > /metadata/neo-dmesg-full.txt 2>/dev/null
 /system/bin/dmesg > /metadata/neo-dmesg-early.txt 2>/dev/null
 i=0
