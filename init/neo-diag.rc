@@ -7,5 +7,6 @@ on post-fs
 service neo_diag /vendor/bin/neo-diag.sh
     user root
     group root system
+    seclabel u:r:init:s0
     oneshot
     disabled
