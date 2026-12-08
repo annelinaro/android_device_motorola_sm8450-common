@@ -203,7 +203,9 @@ PRODUCT_PACKAGES += \
     init.qcom.post_boot.sh \
     init.qcom.sh \
     neo-diag.rc \
-    neo-diag.sh
+    neo-diag.sh \
+    neo-capture.rc \
+    neo-capture.sh
 
 $(call soong_config_set_bool,libion,legacy_impl,true)
 

@@ -1,0 +1,9 @@
+service neo-capture /system/bin/sh /system/etc/neo-capture.sh
+    user root
+    group root
+    seclabel u:r:shell:s0
+    oneshot
+    disabled
+
+on property:sys.neo.capture=1
+    start neo-capture

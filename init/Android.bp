@@ -114,3 +114,15 @@ sh_binary {
     src: "neo-diag.sh",
     vendor: true,
 }
+
+prebuilt_etc {
+    name: "neo-capture.rc",
+    src: "neo-capture.rc",
+    sub_dir: "init",
+    vendor: true,
+}
+
+prebuilt_etc {
+    name: "neo-capture.sh",
+    src: "neo-capture.sh",
+}
