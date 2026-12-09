@@ -1,9 +1,9 @@
 #!/system/bin/sh
 OUT=/metadata
-CAP=$OUT/neo-v20-capture.txt
-echo "neo v20 capture script started" >> $CAP
+CAP=$OUT/neo-v21-capture.txt
+echo "neo v21 capture script started" >> $CAP
 echo "disk: $(df /metadata 2>/dev/null | tail -n 1)" >> $CAP
-avail_kb=$(df /metadata 2>/dev/null | tail -n 1 | awk '{print $4}')
+avail_kb=$(df /metadata 2>/dev/null | tail -n 1 | awk {print })
 if [ -n "$avail_kb" ] && [ "$avail_kb" -lt 5120 ]; then echo "WARNING: /metadata low space: ${avail_kb}KB free, capture may fail" >> $CAP; fi
 cap() {
     tag=$1
@@ -15,12 +15,18 @@ cap() {
     if [ -z "$bytes" ]; then bytes=-1; fi
     if [ "$bytes" = "0" ]; then echo "$tag rc=$rc bytes=0 EMPTY" >> $CAP; else echo "$tag rc=$rc bytes=$bytes" >> $CAP; fi
 }
-cap logcat $OUT/neo-v20-logcat.txt logcat -d -b all
-cap logcat-crash $OUT/neo-v20-logcat-crash.txt logcat -d -b crash
-cap getprop $OUT/neo-v20-props.txt getprop
-cap ps $OUT/neo-v20-ps.txt ps -A
-cap service-list $OUT/neo-v20-services.txt service list
-cap dmesg $OUT/neo-v20-dmesg.txt dmesg
-ls -l /data/tombstones > $OUT/neo-v20-tombstones.txt 2>/dev/null
-echo "tombstones rc=$? bytes=$(stat -c %s $OUT/neo-v20-tombstones.txt 2>/dev/null)" >> $CAP
-echo "neo v20 capture done" >> $CAP
+cap getprop $OUT/neo-v21-props.txt getprop
+cap ps $OUT/neo-v21-ps.txt ps -A
+cap service-list $OUT/neo-v21-services.txt service list
+cap dmesg $OUT/neo-v21-dmesg.txt dmesg
+ls -l /data/tombstones > $OUT/neo-v21-tombstones.txt 2>/dev/null
+echo "tombstones rc=$? bytes=$(stat -c %s $OUT/neo-v21-tombstones.txt 2>/dev/null)" >> $CAP
+cap logcat-crash $OUT/neo-v21-logcat-crash.txt logcat -d -b crash
+avail_kb=$(df /metadata 2>/dev/null | tail -n 1 | awk {print })
+if [ -n "$avail_kb" ] && [ "$avail_kb" -gt 1024 ]; then
+  logcat -d -b all 2>/dev/null | tail -c 2097152 > $OUT/neo-v21-logcat.txt 2>/dev/null
+  echo "logcat rc=$? bytes=$(stat -c %s $OUT/neo-v21-logcat.txt 2>/dev/null)" >> $CAP
+else
+  echo "logcat skipped: only ${avail_kb}KB free, need 1024KB" >> $CAP
+fi
+echo "neo v21 capture done" >> $CAP
