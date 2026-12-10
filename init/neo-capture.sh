@@ -1,6 +1,6 @@
 #!/system/bin/sh
 OUT=/metadata
-CAP=$OUT/neo-v25-capture.txt
+CAP=$OUT/neo-v26-capture.txt
 echo "neo v22 capture script started" >> $CAP
 echo "disk: $(df /metadata 2>/dev/null | tail -n 1)" >> $CAP
 avail_kb=$(df /metadata 2>/dev/null | tail -n 1 | awk '{print $4}')
@@ -15,17 +15,17 @@ cap() {
     if [ -z "$bytes" ]; then bytes=-1; fi
     if [ "$bytes" = "0" ]; then echo "$tag rc=$rc bytes=0 EMPTY" >> $CAP; else echo "$tag rc=$rc bytes=$bytes" >> $CAP; fi
 }
-cap getprop $OUT/neo-v25-props.txt getprop
-cap ps $OUT/neo-v25-ps.txt ps -A
-cap service-list $OUT/neo-v25-services.txt service list
-cap dmesg $OUT/neo-v25-dmesg.txt dmesg
-ls -l /data/tombstones > $OUT/neo-v25-tombstones.txt 2>/dev/null
-echo "tombstones rc=$? bytes=$(stat -c %s $OUT/neo-v25-tombstones.txt 2>/dev/null)" >> $CAP
-cap logcat-crash $OUT/neo-v25-logcat-crash.txt logcat -d -b crash
+cap getprop $OUT/neo-v26-props.txt getprop
+cap ps $OUT/neo-v26-ps.txt ps -A
+cap service-list $OUT/neo-v26-services.txt service list
+cap dmesg $OUT/neo-v26-dmesg.txt dmesg
+ls -l /data/tombstones > $OUT/neo-v26-tombstones.txt 2>/dev/null
+echo "tombstones rc=$? bytes=$(stat -c %s $OUT/neo-v26-tombstones.txt 2>/dev/null)" >> $CAP
+cap logcat-crash $OUT/neo-v26-logcat-crash.txt logcat -d -b crash
 avail_kb=$(df /metadata 2>/dev/null | tail -n 1 | awk '{print $4}')
 if [ -n "$avail_kb" ] && [ "$avail_kb" -gt 1024 ]; then
-  logcat -d -b all 2>/dev/null | tail -c 2097152 > $OUT/neo-v25-logcat.txt 2>/dev/null
-  echo "logcat rc=$? bytes=$(stat -c %s $OUT/neo-v25-logcat.txt 2>/dev/null)" >> $CAP
+  logcat -d -b all 2>/dev/null | tail -c 2097152 > $OUT/neo-v26-logcat.txt 2>/dev/null
+  echo "logcat rc=$? bytes=$(stat -c %s $OUT/neo-v26-logcat.txt 2>/dev/null)" >> $CAP
 else
   echo "logcat skipped: only ${avail_kb}KB free, need 1024KB" >> $CAP
 fi
