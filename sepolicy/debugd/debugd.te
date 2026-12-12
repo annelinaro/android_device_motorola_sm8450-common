@@ -16,9 +16,7 @@ allow debugd debugd_metadata_file:file { create open getattr write append unlink
 
 read_logd(debugd)
 get_prop(debugd, system_prop)
-get_prop(debugd, bootloader_boot_reason_prop)
 get_prop(debugd, system_boot_reason_prop)
-get_prop(debugd, last_boot_reason_prop)
 
 r_dir_file(debugd, domain)
 allow debugd domain:process getattr;
