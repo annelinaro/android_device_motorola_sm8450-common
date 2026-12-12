@@ -129,6 +129,11 @@ include hardware/motorola/sepolicy/qti/SEPolicy.mk
 BOARD_VENDOR_SEPOLICY_DIRS += $(COMMON_PATH)/sepolicy/vendor
 SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += $(COMMON_PATH)/sepolicy/private
 SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += $(COMMON_PATH)/sepolicy/public
+TARGET_DEBUGD_CONFIG := y
+ifeq ($(TARGET_DEBUGD_CONFIG),y)
+$(call soong_config_set_bool,sm8450_common,debugd,true)
+SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += $(COMMON_PATH)/sepolicy/debugd
+endif
 
 BOARD_AVB_ENABLE := true
 

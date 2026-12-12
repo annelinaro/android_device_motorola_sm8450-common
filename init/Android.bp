@@ -101,3 +101,22 @@ sh_binary {
     src: "init.qcom.sh",
     vendor: true,
 }
+
+phony {
+    name: "sm8450_debugd_config",
+    required: select(soong_config_variable("sm8450_common", "debugd"), {
+        true: ["debugd.sh"],
+        default: [],
+    }),
+}
+
+sh_binary {
+    name: "debugd.sh",
+    src: "debugd.sh",
+    init_rc: ["debugd.rc"],
+    system_ext_specific: true,
+    enabled: select(soong_config_variable("sm8450_common", "debugd"), {
+        true: true,
+        default: false,
+    }),
+}
