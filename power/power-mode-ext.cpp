@@ -7,6 +7,8 @@
 
 using aidl::android::hardware::power::Mode;
 
+namespace aidl::android::hardware::power::impl {
+
 bool isDeviceSpecificModeSupported(Mode type, bool* _aidl_return) {
     if (type == Mode::LAUNCH) {
         *_aidl_return = true;
@@ -27,4 +29,6 @@ bool setDeviceSpecificMode(Mode type, bool enabled) {
         return true;
     }
     return false;
+}
+
 }
