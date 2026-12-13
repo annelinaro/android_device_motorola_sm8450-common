@@ -12,3 +12,17 @@ ro.vendor.oplus.market.name                      u:object_r:vendor_oplus_ui_conf
 ro.vendor.oplus.operator                         u:object_r:vendor_oplus_ui_config_prop:s0 exact string
 ro.vendor.oplus.regionmark                       u:object_r:vendor_oplus_ui_config_prop:s0 exact string
 vendor.boostfwk.version                          u:object_r:vendor_oplus_ui_config_prop:s0 exact string
+persist.vendor.battery_value_min                 u:object_r:vendor_oplus_ui_config_prop:s0 exact string
+persist.vendor.otg.switch                        u:object_r:vendor_oplus_ui_config_prop:s0 exact string
+ro.vendor.oplus.euex.country                     u:object_r:vendor_oplus_ui_config_prop:s0 exact string
+ro.vendor.oplus.exp.version                      u:object_r:vendor_oplus_ui_config_prop:s0 exact string
+ro.vendor.oplus.market.enname                    u:object_r:vendor_oplus_ui_config_prop:s0 exact string
+ro.vendor.perf.scroll_opt                        u:object_r:vendor_oplus_ui_config_prop:s0 exact string
+ro.vendor.perfmode_scene_detect.cpu_core_l_config u:object_r:vendor_oplus_ui_config_prop:s0 exact string
+ro.vendor.perfmode_scene_detect.enable           u:object_r:vendor_oplus_ui_config_prop:s0 exact string
+ro.vendor.perfmode_scene_detect.thp_16k_config   u:object_r:vendor_oplus_ui_config_prop:s0 exact string
+ro.vendor.ui.perfmode_enhance                    u:object_r:vendor_oplus_ui_config_prop:s0 exact string
+vendor.asynctask.use_increased_stack_size        u:object_r:vendor_oplus_ui_config_prop:s0 exact string
+vendor.display.config                            u:object_r:vendor_oplus_ui_config_prop:s0 exact string
+vendor.display.disable_rounded_corner            u:object_r:vendor_oplus_ui_config_prop:s0 exact string
+vendor.fingerprint.aidl.support                  u:object_r:vendor_oplus_ui_config_prop:s0 exact string
