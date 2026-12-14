@@ -1,0 +1,2 @@
+dontaudit vendor_thermal-engine { init kernel vendor_init }:file { read open getattr };
+dontaudit vendor_thermal-engine { init kernel }:dir search;
