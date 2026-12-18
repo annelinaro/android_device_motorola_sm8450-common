@@ -9,4 +9,4 @@
 
 # Touch
 /vendor/bin/hw/vendor\.lineage\.touch-service\.moto_sm8475 u:object_r:hal_lineage_touch_default_exec:s0
-/odm/etc/camera/config/camera_unit_feature_config\.protobuf u:object_r:oplus_camera_config_file:s0
+/odm/etc/camera/config/camera_unit_feature_config\.protobuf u:object_r:vendor_configs_file:s0
