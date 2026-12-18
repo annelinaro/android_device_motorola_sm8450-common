@@ -42,7 +42,8 @@ BOARD_USES_QCOM_HARDWARE := true
 TARGET_BOARD_PLATFORM := taro
 
 BOARD_ROOT_EXTRA_SYMLINKS := \
-    /vendor/fsg:/fsg
+    /vendor/fsg:/fsg \
+    /product/my_product:/my_product
 
 AB_OTA_UPDATER := true
 
